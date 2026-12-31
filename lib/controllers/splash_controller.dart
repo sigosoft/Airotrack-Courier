@@ -8,6 +8,7 @@ import '../bindings/home_binding.dart';
 import '../utils/network_info.dart';
 import '../views/noInternet.dart';
 import '../services/api_service.dart';
+import '../services/app_status_service.dart';
 
 class SplashController extends GetxController {
   @override
@@ -27,6 +28,9 @@ class SplashController extends GetxController {
           Get.offAll(() => const NoInternet());
           return;
         }
+
+        // Maintenance or a required update stops here, logged in or not
+        if (await AppStatusService.blockIfNeeded()) return;
 
         // Ensure Hive is ready
         if (!Hive.isBoxOpen('userBox')) {

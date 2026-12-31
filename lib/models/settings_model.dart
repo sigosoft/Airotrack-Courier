@@ -1,62 +1,39 @@
+/// Response of `GET /courier/settings`.
 class SettingsModel {
-  bool? status;
-  SettingsData? data;
+  final bool status;
+  final SettingsData? data;
 
-  SettingsModel({this.status, this.data});
+  const SettingsModel({required this.status, this.data});
 
   factory SettingsModel.fromJson(Map<String, dynamic> json) {
+    final data = json['data'];
     return SettingsModel(
-      status: json['status'],
-      data: json['data'] != null ? SettingsData.fromJson(json['data']) : null,
+      // The API sends "true" as a string.
+      status: json['status'].toString() == 'true',
+      data: data is Map<String, dynamic> ? SettingsData.fromJson(data) : null,
     );
   }
 }
 
 class SettingsData {
-  List<SettingItem>? settings;
+  final bool maintenance;
+  final String? maintenanceReason;
+  final String? androidVersion;
+  final bool androidUpdate;
 
-  SettingsData({this.settings});
-
-  factory SettingsData.fromJson(Map<String, dynamic> json) {
-    var list = json['settings'] as List?;
-    List<SettingItem> settingsList = list != null
-        ? list.map((i) => SettingItem.fromJson(i)).toList()
-        : [];
-    return SettingsData(settings: settingsList);
-  }
-}
-
-class SettingItem {
-  String? maintenanceAndroid;
-  String? maintenanceIos;
-  String? maintenanceReasonAndroid;
-  String? maintenanceReasonIos;
-  String? playStoreUpdate;
-  String? playStoreVersion;
-  String? appStoreUpdate;
-  String? appStoreVersion;
-
-  SettingItem({
-    this.maintenanceAndroid,
-    this.maintenanceIos,
-    this.maintenanceReasonAndroid,
-    this.maintenanceReasonIos,
-    this.playStoreUpdate,
-    this.playStoreVersion,
-    this.appStoreUpdate,
-    this.appStoreVersion,
+  const SettingsData({
+    this.maintenance = false,
+    this.maintenanceReason,
+    this.androidVersion,
+    this.androidUpdate = false,
   });
 
-  factory SettingItem.fromJson(Map<String, dynamic> json) {
-    return SettingItem(
-      maintenanceAndroid: json['maintenance_android']?.toString(),
-      maintenanceIos: json['maintenance_ios']?.toString(),
-      maintenanceReasonAndroid: json['maintenance_reason_android']?.toString(),
-      maintenanceReasonIos: json['maintenance_reason_ios']?.toString(),
-      playStoreUpdate: json['play_store_update']?.toString(),
-      playStoreVersion: json['play_store_version']?.toString(),
-      appStoreUpdate: json['app_store_update']?.toString(),
-      appStoreVersion: json['app_store_version']?.toString(),
+  factory SettingsData.fromJson(Map<String, dynamic> json) {
+    return SettingsData(
+      maintenance: json['maintenance'].toString() == '1',
+      maintenanceReason: json['maintenance_reason']?.toString(),
+      androidVersion: json['android_version']?.toString(),
+      androidUpdate: json['android_update'].toString() == '1',
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../config/api_constants.dart';
 import '../models/login_response.dart';
+import '../models/settings_model.dart';
 import '../models/dealers_response.dart';
 import '../models/technicians_response.dart';
 import '../models/contact_us_response.dart';
@@ -106,6 +107,12 @@ class ApiService {
         },
       ),
     );
+  }
+
+  Future<SettingsModel?> getSettings() async {
+    final response = await _dio.get(ApiConstants.settings);
+    final data = response.data;
+    return data is Map<String, dynamic> ? SettingsModel.fromJson(data) : null;
   }
 
   Future<LoginResponse?> login(String username, String password) async {
