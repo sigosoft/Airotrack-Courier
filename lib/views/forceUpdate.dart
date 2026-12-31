@@ -1,103 +1,82 @@
-import 'dart:io';
-
-import 'package:airotrack_courier/utils/app_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../utils/app_assets.dart';
 import '../utils/app_colors.dart';
+import '../utils/app_strings.dart';
 
 class ForceUpdate extends StatelessWidget {
   const ForceUpdate({super.key});
 
+  Future<void> _openStore() async {
+    var opened = false;
+    try {
+      final packageInfo = await PackageInfo.fromPlatform();
+      opened = await launchUrl(
+        Uri.https('play.google.com', '/store/apps/details', {
+          'id': packageInfo.packageName,
+        }),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (e) {
+      debugPrint("Could not open the store: $e");
+    }
+    if (!opened) {
+      Get.snackbar(
+        "Error",
+        Strings.storeError,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Column(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(30),
+            child: Column(
               children: [
-                SizedBox(
-                  height: 200,
-                  child: Image.asset('lib/assets/images/logosplash.svg'),
-                ),
-                const SizedBox(height: 20),
+                Image.asset(AppAssets.logo, height: 150),
+                const SizedBox(height: 30),
                 const Text(
                   Strings.updateMsg,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                    fontFamily: 'Poppins-Bold',
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  Strings.updateAvailable,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.black,
-                    fontFamily: 'Poppins-Regular',
-                  ),
+                  "${Strings.updateAvailable}\n${Strings.downloadLatest}\n${Strings.continueApp}",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15),
                 ),
-                const Text(
-                  Strings.downloadLatest,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.black,
-                    fontFamily: 'Poppins-Regular',
-                  ),
-                ),
-                const Text(
-                  Strings.continueApp,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.black,
-                    fontFamily: 'Poppins-Regular',
+                const SizedBox(height: 30),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryBlue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _openStore,
+                    child: const Text(
+                      Strings.update,
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
                   ),
                 ),
               ],
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              height: 50,
-              width: MediaQuery.of(context).size.width,
-              child: SizedBox(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    backgroundColor: AppColors.primaryBlue,
-                  ),
-                  onPressed: () async {
-                    await launchUrl(
-                      Uri.parse(
-                        'https://play.google.com/store/apps/details?id=airotrack.technician',
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    Strings.update,
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Platform.isIOS
-            ? Image.asset(
-                'lib/assets/images/appstore.svg',
-                width: 100,
-                height: 10,
-              )
-            : Image.asset("lib/assets/images/playstore1.png"),
       ),
     );
   }
