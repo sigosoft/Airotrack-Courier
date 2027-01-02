@@ -56,7 +56,6 @@ class LoginController extends GetxController {
         var box = Hive.box('userBox');
         final token = response.data?.details?.token;
         box.put('token', token);
-        debugPrint("LoginController received token: $token");
         box.put('userData', jsonEncode(response.data?.details?.toJson()));
 
         Get.snackbar(
