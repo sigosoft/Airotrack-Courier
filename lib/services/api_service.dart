@@ -54,8 +54,6 @@ class ApiService {
           debugPrint(
             "│ [API Request] ${options.method.toUpperCase()} ${options.uri}",
           );
-          debugPrint("│ Token: ${token ?? 'No Token'}");
-          debugPrint("│ Headers: ${options.headers}");
           if (options.queryParameters.isNotEmpty) {
             debugPrint("│ Query Params: ${options.queryParameters}");
           }
@@ -63,7 +61,10 @@ class ApiService {
             if (options.data is FormData) {
               final formData = options.data as FormData;
               final fields = formData.fields
-                  .map((f) => "${f.key}: ${f.value}")
+                  .map(
+                    (f) =>
+                        "${f.key}: ${f.key == 'password' ? '***' : f.value}",
+                  )
                   .join(", ");
               debugPrint("│ Form Fields: {$fields}");
             } else {
@@ -84,7 +85,10 @@ class ApiService {
             "│ [API Response] ${response.requestOptions.method.toUpperCase()} ${response.requestOptions.uri}",
           );
           debugPrint("│ Status Code: ${response.statusCode}");
-          debugPrint("│ Data: ${response.data}");
+          // The login response holds the token
+          if (response.requestOptions.path != ApiConstants.login) {
+            debugPrint("│ Data: ${response.data}");
+          }
           debugPrint(
             "└──────────────────────────────────────────────────────────",
           );

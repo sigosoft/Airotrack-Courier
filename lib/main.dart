@@ -1,4 +1,5 @@
 import 'package:airotrack_courier/views/splash_view.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -6,6 +7,10 @@ import 'utils/app_colors.dart';
 import 'controllers/app_lifecycle_controller.dart';
 
 void main() async {
+  // Keep request and user details out of the phone's log in release builds
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Hive.initFlutter();
